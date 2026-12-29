@@ -13,6 +13,10 @@
 !/fpquant/classifier.py
 !/fpquant/configs.py
 !/fpquant/landmarks.py
+!/fpquant/measurements.py
 !/fpquant/morphometry.py
 !/tests/
+!/tests/test_classifier.py
+!/tests/test_landmarks.py
+!/tests/test_measurements.py
 !/tests/test_morphometry.py

@@ -9,6 +9,8 @@ from .configs import detector_config, pose_config
 
 
 _POSE_MODELS = {
+    1: ("arch.pth", 1),
+    2: ("arch.pth", 1),
     3: ("jixing.pth", 2),
     4: ("jixing.pth", 2),
     5: ("jiandou.pth", 3),
@@ -18,6 +20,11 @@ _POSE_MODELS = {
 
 def _load_model(path: Path, config: dict, device: str):
     if not path.is_file():
+        if path.name == "arch.pth":
+            raise FileNotFoundError(
+                "Arch core localization requires an optional, separately trained "
+                f"one-point RTMPose-X checkpoint at {path}."
+            )
         raise FileNotFoundError(f"Missing local checkpoint: {path}")
 
     try:
@@ -72,7 +79,11 @@ def _best_box(result, height: int, width: int) -> np.ndarray:
 
 
 class LandmarkDetector:
-    """Load trusted local .pth files and cache each pose model on first use."""
+    """Load trusted local checkpoints and cache each pose model on first use.
+
+    Patterns 1 and 2 share an optional single-core model named arch.pth.
+    This interface requires a compatible checkpoint supplied by the caller.
+    """
 
     def __init__(self, weights_dir: Union[str, Path], device: str = "cpu"):
         self.weights_dir = Path(weights_dir).expanduser().resolve()
@@ -82,14 +93,7 @@ class LandmarkDetector:
         )
         self._poses = {}
 
-    def __call__(self, image: np.ndarray, pattern: int) -> np.ndarray:
-        """Return unsorted (x, y) points in the original image coordinate system."""
-        if (not isinstance(image, np.ndarray) or image.ndim != 2
-                or image.dtype != np.uint8 or not image.size):
-            raise ValueError("Expected a nonempty 2-D uint8 grayscale image.")
-        if not isinstance(pattern, (int, np.integer)) or pattern not in _POSE_MODELS:
-            raise ValueError("Expected an integer pattern from 3 to 6.")
-
+    def _infer(self, image, pose):
         from mmdet.apis import inference_detector
         from mmengine.registry import DefaultScope
         from mmpose.apis import inference_topdown
@@ -97,14 +101,24 @@ class LandmarkDetector:
         bgr = np.repeat(image[:, :, None], 3, axis=2)
         with DefaultScope.overwrite_default_scope("mmdet"):
             box = _best_box(inference_detector(self._detector, bgr), *image.shape)
+        with DefaultScope.overwrite_default_scope("mmpose"):
+            return inference_topdown(pose, bgr, box[None, :])
+
+    def __call__(self, image: np.ndarray, pattern: int) -> np.ndarray:
+        """Return unsorted (x, y) points in the original image coordinate system."""
+        if (not isinstance(image, np.ndarray) or image.ndim != 2
+                or image.dtype != np.uint8 or not image.size):
+            raise ValueError("Expected a nonempty 2-D uint8 grayscale image.")
+        if (isinstance(pattern, bool) or not isinstance(pattern, (int, np.integer))
+                or pattern not in _POSE_MODELS):
+            raise ValueError("Expected an integer pattern from 1 to 6.")
 
         filename, count = _POSE_MODELS[pattern]
         if filename not in self._poses:
             self._poses[filename] = _load_model(
                 self.weights_dir / filename, pose_config(count), self.device
             )
-        with DefaultScope.overwrite_default_scope("mmpose"):
-            results = inference_topdown(self._poses[filename], bgr, box[None, :])
+        results = self._infer(image, self._poses[filename])
         if not isinstance(results, (tuple, list)) or len(results) != 1:
             raise ValueError("Expected one pose result for the selected fingerprint.")
         try:

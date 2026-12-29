@@ -1,4 +1,4 @@
-"""Inference settings for the fingerprint detector and three landmark heads."""
+"""Inference settings for the fingerprint detector and landmark heads."""
 
 
 def detector_config():
@@ -52,7 +52,10 @@ def detector_config():
 
 
 def pose_config(num_points):
-    """RTMPose-X with one output channel per core or delta."""
+    """RTMPose-X with one output channel per core or delta.
+
+    A one-channel head requires a separate model trained on arch cores.
+    """
     size = (1024, 1024)
     codec = dict(
         type="SimCCLabel", input_size=size, sigma=(5.66, 5.66),

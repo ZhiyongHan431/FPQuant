@@ -2,13 +2,62 @@
 
 from collections import OrderedDict
 from inspect import signature
+from math import isfinite
 from pathlib import Path
-from typing import Union
+from typing import Sequence, Union
 
 import numpy as np
 import torch
 from torch import Tensor, nn
 from torch.nn import functional as F
+
+
+class ResNet18(nn.Module):
+    """Grayscale ResNet-18 for the six patterns in Fig. 2 of Han et al."""
+
+    def __init__(self):
+        super().__init__()
+        from torchvision.models import resnet18
+
+        # Both torchvision APIs construct the network without downloading weights.
+        if "weights" in signature(resnet18).parameters:
+            self.net = resnet18(weights=None)
+        else:
+            self.net = resnet18(pretrained=False)
+        self.net.conv1 = nn.Conv2d(1, 64, 7, stride=2, padding=3, bias=False)
+        self.net.fc = nn.Linear(512, 6, bias=False)
+
+    def forward(self, x: Tensor) -> Tensor:
+        return self.net(x)
+
+
+class FocalLoss(nn.Module):
+    """Implementation of Eq. (1) in Han et al. using training-set class counts.
+
+    Supply counts in logit order. Training targets are zero-based class indices.
+    The weight for class c is N / (M * n_c), where N is the total training count.
+    """
+
+    def __init__(self, class_counts: Sequence[int], gamma: float = 2.0):
+        super().__init__()
+        counts = torch.as_tensor(class_counts, dtype=torch.float64).detach()
+        if (counts.ndim != 1 or counts.numel() < 2 or not torch.isfinite(counts).all()
+                or (counts <= 0).any() or (counts != counts.floor()).any()):
+            raise ValueError("Supply a positive training count for each class.")
+        if not isfinite(gamma) or gamma < 0:
+            raise ValueError("gamma must be finite and nonnegative.")
+        self.gamma = gamma
+        self.register_buffer("alpha", counts.sum() / (counts.numel() * counts))
+
+    def forward(self, logits: Tensor, targets: Tensor) -> Tensor:
+        """Average the weighted focal terms over the batch."""
+        if logits.ndim != 2 or logits.shape[1] != self.alpha.numel():
+            raise ValueError("Expected one logit column per class.")
+        if targets.shape != (len(logits),) or not len(logits) or targets.dtype != torch.long:
+            raise ValueError("Expected one int64 class index per sample in a nonempty batch.")
+        log_p = F.log_softmax(logits, dim=1).gather(1, targets[:, None]).squeeze(1)
+        alpha = self.alpha.to(log_p)[targets]
+        return -(alpha * (-torch.expm1(log_p)).pow(self.gamma) * log_p).mean()
 
 
 class ResBlock(nn.Module):
@@ -39,8 +88,8 @@ class DownSample(nn.Sequential):
         self.relu = nn.ReLU(inplace=True)
 
 
-class ResNet(nn.Module):
-    """Residual network with six outputs in the research checkpoint order."""
+class LegacyResNet(nn.Module):
+    """Earlier six-block model for legacy checkpoints only."""
 
     def __init__(self):
         super().__init__()
@@ -100,15 +149,22 @@ def _load_weights(path: Path):
 
 
 class PatternClassifier:
-    """Load a trusted local state dictionary and predict one-based pattern codes."""
+    """Load a trusted local state dictionary and predict one-based pattern codes.
 
-    def __init__(self, weights: Union[str, Path], device: str = "cpu"):
+    The default is ResNet-18. Use architecture="legacy" for the six-block model.
+    """
+
+    def __init__(self, weights: Union[str, Path], device: str = "cpu", *,
+                 architecture: str = "resnet18"):
+        models = {"resnet18": ResNet18, "legacy": LegacyResNet}
+        if architecture not in models:
+            raise ValueError("architecture must be 'resnet18' or 'legacy'.")
         self.device = torch.device(device)
         state = _load_weights(Path(weights))
-        self.model = ResNet()
+        self.model = models[architecture]()
         # BatchNorm otherwise fills missing counters in unversioned archives.
         if state.keys() != self.model.state_dict().keys():
-            raise RuntimeError("State dictionary keys do not match the six-class ResNet.")
+            raise RuntimeError(f"State dictionary keys do not match {architecture}.")
         self.model.load_state_dict(state, strict=True)
         self.model.to(self.device).eval()
 

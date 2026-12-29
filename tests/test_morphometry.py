@@ -39,13 +39,29 @@ class MorphometryTests(unittest.TestCase):
             expected_core = (8, 32) if pattern == 3 else (88, 32)
             self.assertEqual(result.segments[0].core, expected_core)
 
-    def test_arches_skip_detection(self):
+    def test_arch_has_one_core_and_no_delta(self):
+        for pattern in (1, 2):
+            detector = Mock(return_value=np.array([[23.5, 12.25]]))
+            result = predict(self.image, Mock(return_value=pattern), detector)
+            detector.assert_called_once_with(self.image, pattern)
+            self.assertEqual(result.cores, ((23.5, 12.25),))
+            self.assertEqual(result.deltas, ())
+            self.assertEqual(result.segments, ())
+            self.assertEqual(result.ridge_counts, (0,))
+            with self.assertRaises(ValueError):
+                predict(self.image, Mock(return_value=pattern), Mock(return_value=[]))
+
+    def test_count_only_arch(self):
         detector = Mock()
         for pattern in (1, 2):
-            result = predict(self.image, Mock(return_value=pattern), detector)
+            result = predict(self.image, Mock(return_value=pattern), detector, detect_arch=False)
+            self.assertEqual(result, quantify(self.image, pattern))
+            self.assertEqual(result.cores, ())
             self.assertEqual(result.ridge_counts, (0,))
             self.assertEqual(result.segments, ())
         detector.assert_not_called()
+        with self.assertRaisesRegex(ValueError, "boolean"):
+            predict(self.image, Mock(return_value=1), detector, detect_arch="False")
 
     def test_whorl_segment_order(self):
         result = quantify(self.image, 5, self.points + [(40, 32)])
@@ -82,6 +98,8 @@ class MorphometryTests(unittest.TestCase):
                 quantify(self.image, 3, points)
         with self.assertRaises(ValueError):
             quantify(self.image, 1, self.points)
+        with self.assertRaisesRegex(ValueError, "ambiguous"):
+            quantify(self.image, 5, [(4, 40), (4, 20), (50, 40)])
 
     def test_invalid_inputs(self):
         for code in [0, 7, True, 3.0, "4"]:
