@@ -1,0 +1,47 @@
+cff-version: 1.2.0
+type: software
+title: FPQuant
+message: "Please cite the journal article when using FPQuant in your research."
+authors:
+  - name: FPQuant contributors
+repository-code: "https://github.com/ZhiyongHan431/FPQuant"
+preferred-citation:
+  type: article
+  title: "FPQuant: A deep learning-based scalable framework for fingerprint phenomics quantification in large-scale biometric population studies"
+  journal: Pattern Recognition
+  volume: 173
+  year: 2026
+  start: "112808"
+  doi: 10.1016/j.patcog.2025.112808
+  url: "https://doi.org/10.1016/j.patcog.2025.112808"
+  authors:
+    - family-names: Han
+      given-names: Zhiyong
+    - family-names: Shi
+      given-names: Yelin
+    - family-names: Zhang
+      given-names: Zhao
+    - family-names: Li
+      given-names: Mu
+    - family-names: Zhang
+      given-names: Haiguo
+    - family-names: Tan
+      given-names: Jingze
+    - family-names: Zhen
+      given-names: Wentian
+    - family-names: Liu
+      given-names: Tingting
+    - family-names: Wang
+      given-names: Xueying
+    - family-names: Wang
+      given-names: Chengyan
+    - family-names: Wang
+      given-names: Jiucun
+    - family-names: Jin
+      given-names: Li
+    - family-names: Wang
+      given-names: Sijia
+    - family-names: Liu
+      given-names: Manhua
+    - family-names: Li
+      given-names: Jinxi

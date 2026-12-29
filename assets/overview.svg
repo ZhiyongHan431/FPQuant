@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 272" width="1200" height="272" role="img" aria-labelledby="title description">
+  <title id="title">FPQuant</title>
+  <desc id="description">An abstract field of curves with a measurement line illustrates ridge counting. All curves are geometric constructions.</desc>
+  <defs>
+    <linearGradient id="ink">
+      <stop stop-color="#0d2138"/>
+      <stop offset="1" stop-color="#123c4b"/>
+    </linearGradient>
+    <linearGradient id="ridges">
+      <stop stop-color="#286374"/>
+      <stop offset="0.6" stop-color="#75d5c7"/>
+      <stop offset="1" stop-color="#498899"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#9fc0cd" stroke-width="1" opacity=".14"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="272" fill="url(#ink)"/>
+  <rect x="640" width="560" height="272" fill="url(#grid)"/>
+  <g font-family="DejaVu Sans, Arial, sans-serif">
+    <path stroke="#72d3c3" stroke-width="3" d="M55 54h33"/>
+    <text x="103" y="60" font-size="17" letter-spacing="2.7" fill="#91dbd1">PATTERN RECOGNITION · 2026</text>
+    <text x="50" y="159" fill="#f6fafb" font-size="95" font-weight="bold" letter-spacing="-4">FPQuant</text>
+    <text x="55" y="219" fill="#d3e3ed" font-size="24">Fingerprint phenomics at population scale</text>
+  </g>
+  <g fill="none" stroke="url(#ridges)" stroke-width="2.2" stroke-linecap="round">
+    <path d="M715 310 C825 240 881 180 905 110 C913 87 948 87 941 110 S891 215 1021 310"/>
+    <path d="M703 310 C813 240 869 180 893 110 C906 72 965 71 953 110 S903 215 1033 310"/>
+    <path d="M691 310 C801 240 857 180 881 110 C899 57 983 56 965 110 S915 215 1045 310"/>
+    <path d="M679 310 C789 240 845 180 869 110 C893 41 1000 40 977 110 S927 215 1057 310"/>
+    <path d="M667 310 C777 240 833 180 857 110 C886 26 1017 25 989 110 S939 215 1069 310"/>
+    <path d="M655 310 C765 240 821 180 845 110 C880 11 1034 9 1001 110 S951 215 1081 310"/>
+    <path d="M643 310 C753 240 809 180 833 110 C873 -5 1051 -7 1013 110 S963 215 1093 310"/>
+    <path d="M631 310 C741 240 797 180 821 110 C866 -20 1068 -22 1025 110 S975 215 1105 310"/>
+    <path d="M619 310 C729 240 785 180 809 110 C860 -35 1086 -38 1037 110 S987 215 1117 310"/>
+    <path d="M607 310 C717 240 773 180 797 110 C853 -51 1103 -53 1049 110 S999 215 1129 310"/>
+    <path d="M595 310 C705 240 761 180 785 110 C847 -66 1120 -69 1061 110 S1011 215 1141 310"/>
+    <path d="M583 310 C693 240 749 180 773 110 C840 -82 1137 -85 1073 110 S1023 215 1153 310"/>
+    <path d="M571 310 C681 240 737 180 761 110 C833 -97 1154 -100 1085 110 S1035 215 1165 310"/>
+    <path d="M559 310 C669 240 725 180 749 110 C827 -112 1171 -116 1097 110 S1047 215 1177 310"/>
+    <path d="M547 310 C657 240 713 180 737 110 C820 -128 1188 -131 1109 110 S1059 215 1189 310"/>
+    <path d="M535 310 C645 240 701 180 725 110 C814 -143 1206 -147 1121 110 S1071 215 1201 310"/>
+    <path d="M523 310 C633 240 689 180 713 110 C807 -158 1223 -163 1133 110 S1083 215 1213 310"/>
+    <path d="M511 310 C621 240 677 180 701 110 C800 -174 1240 -178 1145 110 S1095 215 1225 310"/>
+    <path d="M499 310 C609 240 665 180 689 110 C794 -189 1257 -194 1157 110 S1107 215 1237 310"/>
+  </g>
+  <g stroke="#f9c173" stroke-width="3" fill="#143848">
+    <path d="M923 110L1104 215"/>
+    <circle cx="923" cy="110" r="8"/>
+    <path d="M1104 204l11 19h-22z" stroke-linejoin="round"/>
+  </g>
+</svg>

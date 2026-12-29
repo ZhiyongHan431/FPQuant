@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fpquant"
+version = "0.1.0"
+description = "Fingerprint pattern classification, singular point detection and ridge morphometry"
+readme = "README.md"
+requires-python = ">=3.7"
+dependencies = ["numpy>=1.21", "opencv-python>=4.5"]
+
+[project.urls]
+Repository = "https://github.com/ZhiyongHan431/FPQuant"
+Paper = "https://doi.org/10.1016/j.patcog.2025.112808"
+
+[tool.setuptools]
+packages = ["fpquant"]

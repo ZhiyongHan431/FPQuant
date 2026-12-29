@@ -1,0 +1,18 @@
+# This repository distributes reviewed source files only.
+# Keep local data, notebooks, checkpoints and outputs outside the checkout.
+*
+!/.gitignore
+!/README.md
+!/CITATION.cff
+!/FPQuant.bib
+!/pyproject.toml
+!/assets/
+!/assets/overview.svg
+!/fpquant/
+!/fpquant/__init__.py
+!/fpquant/classifier.py
+!/fpquant/configs.py
+!/fpquant/landmarks.py
+!/fpquant/morphometry.py
+!/tests/
+!/tests/test_morphometry.py
